@@ -13,10 +13,30 @@ import { GetBookingBusinessesUseCase } from '../application/use-cases/get-bookin
 import { GetBookingBusinessReviewsUseCase } from '../application/use-cases/get-booking-business-reviews.use-case';
 import { GetBookingBusinessStylistsUseCase } from '../application/use-cases/get-booking-business-stylists.use-case';
 import { GetBookingBusinessScheduleUseCase } from '../application/use-cases/get-booking-business-schedule.use-case';
-
-const appointmentRepository = new HttpAppointmentRepository(sharedContainer.http);
+import { AppointmentGraphQLDatasource } from '../infraestructure/datasources/appointment-graphql.datasource';
+import { sessionRepository } from '../../auth/di/session.container';
+import {resolveGraphqlUrl,} from '../infraestructure/datasources/appointment-graphql.datasource';
+import { GraphQLAppointmentRepository } from '../infraestructure/repositories/graphql-appointment.repository';
+import { SelectableAppointmentRepository } from '../infraestructure/repositories/selectable-appointment.repository';
+import { getAppointmentsTransport } from './appointments-transport.config';
+//const appointmentRepository = new HttpAppointmentRepository(sharedContainer.http);
+const httpAppointmentRepository = new HttpAppointmentRepository(sharedContainer.http);
 const availabilityRepository = new HttpAppointmentAvailabilityRepository(sharedContainer.http);
 const bookingCatalogRepository = new HttpBookingCatalogRepository(sharedContainer.http);
+
+const graphqlDatasource = new AppointmentGraphQLDatasource(
+  resolveGraphqlUrl(),
+  () => sessionRepository.getAccessToken(),
+);
+const graphqlAppointmentRepository = new GraphQLAppointmentRepository(
+  graphqlDatasource,
+  httpAppointmentRepository,
+);
+const appointmentRepository = new SelectableAppointmentRepository(
+  httpAppointmentRepository,
+  graphqlAppointmentRepository,
+  getAppointmentsTransport,
+);
 
 export const appointmentsContainer = {
   appointmentRepository,

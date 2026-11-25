@@ -4,13 +4,13 @@ import type {
   NewAppointment,
   RescheduleAppointment,
 } from '../../application/repositories/appointment-repository';
-import type { AppointmentDto } from '../dtos/appointment.dto';
+import type { AppointmentListDto } from '../dtos/appointment.dto';
 import type {
   CreateAppointmentRequestDto,
   UpdateAppointmentRequestDto,
 } from '../dtos/appointment-requests.dto';
 
-export function appointmentToDomain(dto: AppointmentDto): Appointment {
+export function appointmentToDomain(dto: AppointmentListDto): Appointment {
   return AppointmentEntity.create({
     id: dto.id,
     userId: dto.usuario.id,

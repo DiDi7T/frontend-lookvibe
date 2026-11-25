@@ -34,3 +34,7 @@ export interface AppointmentDto {
   createdAt: string;
   updatedAt: string;
 }
+
+export type AppointmentListDto = Omit<AppointmentDto, 'usuario'> & {
+  usuario: Pick<AppointmentUserDto, 'id' | 'nombre'>;
+};
