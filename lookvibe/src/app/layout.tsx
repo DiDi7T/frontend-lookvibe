@@ -17,6 +17,9 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "LookVibe | Belleza a tu ritmo",
   description: "Encuentra servicios de belleza y agenda tu próxima cita.",
+  icons: {
+    icon: "/logo.png",
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

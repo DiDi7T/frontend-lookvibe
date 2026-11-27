@@ -1,8 +1,91 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useCurrentSession } from '../hooks/use-current-session';
 import { canBookAppointments } from '../../../appointments/domain/value-objects/booking-access';
+
+type Audience = 'businesses' | 'users';
+
+const promotionalVideoSrc: string | null = null;
+
+const benefits = {
+  businesses: [
+    {
+      title: 'Perfil del negocio',
+      description: 'Crear y administrar el perfil del negocio con descripción y ubicación.',
+      image: null,
+    },
+    {
+      title: 'Presencia en búsquedas y mapa',
+      description: 'Mostrar el negocio en búsquedas y en el mapa cuando esté listo para operar.',
+      image: null,
+    },
+    {
+      title: 'Publicación de servicios',
+      description: 'Publicar servicios con sus precios y duración.',
+      image: null,
+    },
+    {
+      title: 'Equipo de estilistas',
+      description: 'Agregar estilistas al equipo o aceptar solicitudes de afiliación.',
+      image: null,
+    },
+    {
+      title: 'Portafolios con fotos',
+      description: 'Compartir fotos del negocio y del trabajo de sus estilistas en portafolios.',
+      image: null,
+    },
+    {
+      title: 'Reseñas de clientes',
+      description: 'Recibir reseñas para conocer la experiencia de sus clientes.',
+      image: null,
+    },
+    {
+      title: 'Reporte de reseñas',
+      description: 'Reportar reseñas para que puedan ser revisadas por administración.',
+      image: null,
+    },
+  ],
+  users: [
+    {
+      title: 'Negocios cercanos',
+      description: 'Encontrar negocios cercanos según su ubicación.',
+      image: null,
+    },
+    {
+      title: 'Búsqueda por servicios',
+      description: 'Buscar peluquerías o barberías por los servicios que ofrecen.',
+      image: null,
+    },
+    {
+      title: 'Información para elegir',
+      description: 'Consultar precios, duración de los servicios y perfiles de estilistas.',
+      image: null,
+    },
+    {
+      title: 'Fotos de trabajos anteriores',
+      description: 'Ver fotos de trabajos anteriores antes de elegir.',
+      image: null,
+    },
+    {
+      title: 'Agenda y estado de citas',
+      description: 'Agendar citas y consultar su estado.',
+      image: null,
+    },
+    {
+      title: 'Reseñas después de tu cita',
+      description: 'Dejar reseñas después de completar una cita.',
+      image: null,
+    },
+    {
+      title: 'Opciones para comparar',
+      description: 'Comparar opciones para elegir un servicio que se ajuste a sus preferencias.',
+      image: null,
+    },
+  ],
+} satisfies Record<Audience, { title: string; description: string; image: string | null }[]>;
 
 const roleCopy: Record<string, { title: string; description: string }> = {
   cliente: {
@@ -25,6 +108,11 @@ const roleCopy: Record<string, { title: string; description: string }> = {
 
 export function HomeContent() {
   const session = useCurrentSession();
+
+  if (!session) {
+    return <PublicLanding />;
+  }
+
   const role = session?.roles[0] ?? '';
   const copy = roleCopy[role] ?? {
     title: 'Tu próximo momento de cuidado empieza aquí.',
@@ -43,30 +131,19 @@ export function HomeContent() {
             Belleza, bienestar y estilo
           </p>
           <h1 className="mt-7 max-w-3xl font-display text-4xl font-bold leading-[1.1] tracking-tight sm:text-6xl">
-            {session ? `Hola, ${session.nombre || 'bienvenido'}.` : 'Tu belleza, a tu manera.'}
+            Hola, {session.nombre || 'bienvenido'}.
             <span className="mt-2 block text-[#f9c784]">{copy.title}</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">{copy.description}</p>
 
-          {session ? (
-            canBook ? (
-              <Link href="/appointments/new" className="mt-9 inline-flex items-center gap-3 rounded-xl bg-[#f59e0b] px-6 py-4 font-display font-bold text-[#0f172a] shadow-lg shadow-amber-950/20 transition hover:-translate-y-0.5 hover:bg-amber-300">
-                Reservar una cita <span aria-hidden="true">→</span>
-              </Link>
-            ) : (
-              <p className="mt-9 inline-flex rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm text-slate-200">
-                Tu espacio está personalizado para el rol de {role || 'usuario'}.
-              </p>
-            )
+          {canBook ? (
+            <Link href="/appointments/new" className="mt-9 inline-flex items-center gap-3 rounded-xl bg-[#f59e0b] px-6 py-4 font-display font-bold text-[#0f172a] shadow-lg shadow-amber-950/20 transition hover:-translate-y-0.5 hover:bg-amber-300">
+              Reservar una cita <span aria-hidden="true">→</span>
+            </Link>
           ) : (
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/register" className="inline-flex items-center gap-3 rounded-xl bg-[#f59e0b] px-6 py-4 font-display font-bold text-[#0f172a] shadow-lg shadow-amber-950/20 transition hover:-translate-y-0.5 hover:bg-amber-300">
-                Crear una cuenta <span aria-hidden="true">→</span>
-              </Link>
-              <Link href="/login" className="inline-flex items-center rounded-xl border border-white/20 px-6 py-4 font-display font-semibold text-white transition hover:bg-white/10">
-                Iniciar sesión
-              </Link>
-            </div>
+            <p className="mt-9 inline-flex rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm text-slate-200">
+              Tu espacio está personalizado para el rol de {role || 'usuario'}.
+            </p>
           )}
           <p className="mt-8 text-sm text-slate-400">Un solo lugar para descubrir, conectar y reservar.</p>
         </div>
@@ -96,6 +173,132 @@ export function HomeContent() {
               <div className="h-2 overflow-hidden rounded-full bg-white/5"><div className="h-full w-2/3 rounded-full bg-gradient-to-r from-[#f59e0b] to-[#10b981]" /></div>
               <p className="text-right text-xs text-slate-500">Tu próxima cita está a unos pasos</p>
             </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function PublicLanding() {
+  const [audience, setAudience] = useState<Audience>('users');
+  const audienceBenefits = benefits[audience];
+
+  return (
+    <main className="flex-1 bg-[#0f172a] text-white">
+      <section className="mx-auto grid w-full max-w-[90rem] items-center gap-12 px-6 py-20 sm:px-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:px-14 lg:py-32">
+        <div className="relative">
+          <div className="px-2 py-8 text-center sm:px-6 sm:py-12">
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-slate-300">
+              El problema en Cali
+            </p>
+            <span aria-hidden="true" className="mt-8 block font-display text-6xl font-bold leading-none text-[#F59E0B]">
+              “
+            </span>
+            <h1 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl xl:text-5xl">
+              “Elegir dónde cortarse el pelo en Cali sigue siendo una apuesta”
+            </h1>
+            <div aria-hidden="true" className="mx-auto mt-7 h-1 w-12 bg-[#F59E0B]" />
+            <p className="mt-6 text-base leading-7 text-slate-300 sm:text-lg">
+              Sin evidencia visual ni agendas claras, probar un nuevo local genera incertidumbre.
+            </p>
+          </div>
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
+            <Link href="/register" className="inline-flex items-center gap-3 rounded-xl bg-[#f59e0b] px-6 py-4 font-display font-bold text-[#0f172a] shadow-lg shadow-amber-950/20 transition hover:-translate-y-0.5 hover:bg-amber-300">
+              Crear una cuenta <span aria-hidden="true">→</span>
+            </Link>
+            <Link href="/login" className="inline-flex items-center rounded-xl border border-white/20 px-6 py-4 font-display font-semibold text-white transition hover:bg-white/10">
+              Iniciar sesión
+            </Link>
+          </div>
+        </div>
+
+        <div className="relative overflow-hidden rounded-[2rem] border border-[#F59E0B]/25 bg-[#172033] shadow-2xl shadow-black/30">
+          <div aria-hidden="true" className="absolute right-8 top-8 z-10 h-px w-24 bg-[#F59E0B]" />
+          <div aria-hidden="true" className="absolute right-8 top-8 z-10 h-16 w-px bg-[#F59E0B]/70" />
+          <div className="aspect-video">
+            {promotionalVideoSrc ? (
+              <video
+                className="h-full w-full object-cover"
+                controls
+                playsInline
+                aria-label="Video promocional de LookVibe"
+              >
+                <source src={promotionalVideoSrc} type="video/mp4" />
+                Tu navegador no admite la reproducción de video.
+              </video>
+            ) : (
+              <div className="flex h-full flex-col items-center justify-center bg-[radial-gradient(ellipse_at_center,_rgba(245,158,11,0.2),_transparent_65%)] px-6 text-center">
+                <span aria-hidden="true" className="flex size-16 items-center justify-center rounded-full border border-amber-200/40 bg-amber-400/10 text-2xl text-amber-200">
+                  ▶
+                </span>
+                <p className="mt-5 font-display text-xl font-semibold">Muy pronto</p>
+                <p className="mt-2 text-sm text-slate-400">Aquí podrás ver nuestro video promocional</p>
+              </div>
+            )}
+          </div>
+          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-amber-400/70 to-transparent" />
+        </div>
+      </section>
+
+      <section id="beneficios" className="border-t border-[#F59E0B]/20 bg-[#111a2b]">
+        <div aria-hidden="true" className="h-px w-full bg-gradient-to-r from-transparent via-[#F59E0B] to-transparent" />
+        <div className="mx-auto w-full max-w-[90rem] px-6 py-20 sm:px-10 lg:px-14 lg:py-28">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="mx-auto flex max-w-sm items-center gap-4">
+              <span aria-hidden="true" className="h-px flex-1 bg-[#F59E0B]/70" />
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-300">LookVibe para ti</p>
+              <span aria-hidden="true" className="h-px flex-1 bg-[#F59E0B]/70" />
+            </div>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              {audience === 'businesses' ? 'Beneficios para negocios' : 'Beneficios para clientes'}
+            </h2>
+            <p className="mt-4 text-slate-300">Elige tu perfil y descubre cómo LookVibe puede ayudarte.</p>
+
+            <div role="group" aria-label="Selecciona tu perfil" className="mt-8 inline-flex rounded-xl border border-white/10 bg-[#0f172a] p-1.5">
+              <button
+                type="button"
+                aria-pressed={audience === 'businesses'}
+                onClick={() => setAudience('businesses')}
+                className={`rounded-lg px-6 py-3 text-sm font-semibold transition ${audience === 'businesses' ? 'bg-[#f59e0b] text-[#0f172a]' : 'text-slate-300 hover:text-white'}`}
+              >
+                Negocios
+              </button>
+              <button
+                type="button"
+                aria-pressed={audience === 'users'}
+                onClick={() => setAudience('users')}
+                className={`rounded-lg px-6 py-3 text-sm font-semibold transition ${audience === 'users' ? 'bg-[#f59e0b] text-[#0f172a]' : 'text-slate-300 hover:text-white'}`}
+              >
+                Usuarios
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-16 grid gap-5 md:grid-cols-2 xl:grid-cols-3 xl:gap-6">
+            {audienceBenefits.map((benefit) => (
+              <article key={benefit.title} className="flex min-h-36 items-center gap-5 rounded-2xl border border-white/10 border-l-2 border-l-[#F59E0B] bg-[#172033] p-6 shadow-[0_0_22px_rgba(245,158,11,0.12)] transition hover:border-[#F59E0B]/50 hover:bg-[#1a263b] hover:shadow-[0_0_30px_rgba(245,158,11,0.24)] lg:p-7">
+                {benefit.image ? (
+                  <div className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-white/5">
+                    <Image
+                      src={benefit.image}
+                      alt=""
+                      fill
+                      sizes="96px"
+                      className="object-cover"
+                    />
+                  </div>
+                ) : (
+                  <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#F59E0B]/15 text-lg text-[#F59E0B]">
+                    ✓
+                  </span>
+                )}
+                <div>
+                  <h3 className="font-display text-lg font-semibold">{benefit.title}</h3>
+                  <p className="mt-2 leading-7 text-slate-300">{benefit.description}</p>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -38,8 +39,15 @@ export function DashboardNavbar({
     <header className="border-b border-gray-800 bg-[#131926] sticky top-0 z-50">
       <div className="px-6 py-4 flex justify-between items-center">
         <div className="flex items-center space-x-6">
-          <Link href="/" className="text-xl font-bold text-amber-500 tracking-wide">
-            LookVibe
+          <Link href="/" aria-label="LookVibe, inicio" className="flex shrink-0 items-center">
+            <Image
+              src="/logo.png"
+              alt="LookVibe"
+              width={1536}
+              height={1024}
+              priority
+              className="h-auto w-20 sm:w-24"
+            />
           </Link>
 
           <nav className="hidden md:flex space-x-4 text-sm text-gray-300">
