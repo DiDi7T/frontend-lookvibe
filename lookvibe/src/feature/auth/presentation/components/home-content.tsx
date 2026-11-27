@@ -8,7 +8,7 @@ import { canBookAppointments } from '../../../appointments/domain/value-objects/
 
 type Audience = 'businesses' | 'users';
 
-const promotionalVideoSrc: string | null = null;
+const promotionalVideoSrc = '/videolookvibe.mp4';
 
 const benefits = {
   businesses: [
@@ -148,31 +148,20 @@ export function HomeContent() {
           <p className="mt-8 text-sm text-slate-400">Un solo lugar para descubrir, conectar y reservar.</p>
         </div>
 
-        <div className="hidden lg:block">
-          <div className="rounded-[2rem] border border-white/10 bg-[#172033] p-6 shadow-2xl shadow-black/20">
-            <div className="flex items-center justify-between border-b border-white/10 pb-5">
-              <div>
-                <p className="text-sm text-slate-400">Tu próxima experiencia</p>
-                <p className="mt-1 font-display text-xl font-semibold">Un momento para ti</p>
-              </div>
-              <span className="rounded-full bg-[#10b981]/15 px-3 py-1 text-xs font-semibold text-emerald-300">LookVibe</span>
-            </div>
-            <div className="mt-6 space-y-4">
-              <div className="rounded-2xl border border-white/5 bg-[#0f172a] p-5">
-                <div className="flex items-center gap-4">
-                  <span className="flex size-12 items-center justify-center rounded-2xl bg-[#f59e0b]/15 text-xl text-[#f9c784]">✦</span>
-                  <div><p className="font-display font-semibold">Descubre servicios</p><p className="mt-1 text-sm text-slate-400">Encuentra algo ideal para ti</p></div>
-                </div>
-              </div>
-              <div className="rounded-2xl border border-white/5 bg-[#0f172a] p-5">
-                <div className="flex items-center gap-4">
-                  <span className="flex size-12 items-center justify-center rounded-2xl bg-[#10b981]/15 text-xl text-emerald-300">◷</span>
-                  <div><p className="font-display font-semibold">Elige tu horario</p><p className="mt-1 text-sm text-slate-400">Consulta disponibilidad actualizada</p></div>
-                </div>
-              </div>
-              <div className="h-2 overflow-hidden rounded-full bg-white/5"><div className="h-full w-2/3 rounded-full bg-gradient-to-r from-[#f59e0b] to-[#10b981]" /></div>
-              <p className="text-right text-xs text-slate-500">Tu próxima cita está a unos pasos</p>
-            </div>
+        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#172033] shadow-2xl shadow-black/20">
+          <div className="aspect-video">
+            <video
+              className="h-full w-full object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-label="Video promocional de LookVibe"
+            >
+              <source src={promotionalVideoSrc} type="video/mp4" />
+              Tu navegador no admite la reproducción de video.
+            </video>
           </div>
         </div>
       </section>
@@ -220,8 +209,11 @@ function PublicLanding() {
             {promotionalVideoSrc ? (
               <video
                 className="h-full w-full object-cover"
-                controls
+                autoPlay
+                muted
+                loop
                 playsInline
+                preload="metadata"
                 aria-label="Video promocional de LookVibe"
               >
                 <source src={promotionalVideoSrc} type="video/mp4" />
