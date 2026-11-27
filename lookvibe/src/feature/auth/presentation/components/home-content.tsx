@@ -152,6 +152,7 @@ export function HomeContent() {
           <div className="aspect-video">
             <video
               className="h-full w-full object-cover"
+              controls
               autoPlay
               muted
               loop
@@ -209,6 +210,7 @@ function PublicLanding() {
             {promotionalVideoSrc ? (
               <video
                 className="h-full w-full object-cover"
+                controls
                 autoPlay
                 muted
                 loop
